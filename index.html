@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Pastel 🌸 — Order Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf9f7;--surface:#fff;--surface2:#f4f2ee;
+  --border:#e8e4de;--border2:#d4cfc8;
+  --text:#1a1917;--text2:#6b6560;--text3:#a09b95;
+  --accent:#c9a882;--accent-bg:#fdf6ee;--accent-border:#e8d5bb;
+  --green:#2d7a4f;--green-bg:#edf7f2;--green-border:#b6dfc8;
+  --yellow:#7a5e1a;--yellow-bg:#fdf8ec;--yellow-border:#e8d898;
+  --red:#8b2a2a;--red-bg:#fdf0f0;--red-border:#e8bbbb;
+  --blue:#1a4a7a;--blue-bg:#eef4fd;--blue-border:#b8d0ed;
+  --purple:#5a2d91;--purple-bg:#f5f0fc;--purple-border:#d4b8f0;
+  --radius:10px;--shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+}
+body{font-family:'Georgia',serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ─── SCREENS ─── */
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* ─── LOGIN ─── */
+#login-screen{align-items:center;justify-content:center;background:linear-gradient(135deg,#faf9f7 0%,#f0ebe3 100%)}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px 44px;width:390px;box-shadow:var(--shadow)}
+.brand-logo{font-size:28px;font-weight:700;letter-spacing:-.5px;margin-bottom:2px}
+.brand-sub{font-size:13px;color:var(--text3);font-family:sans-serif;margin-bottom:30px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;font-family:sans-serif;color:var(--text2);margin-bottom:6px;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+.field input,.field textarea,.field select{width:100%;padding:10px 14px;border:1px solid var(--border2);border-radius:var(--radius);font-size:14px;font-family:sans-serif;background:var(--bg);color:var(--text);outline:none;transition:border .15s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);background:#fff}
+.field textarea{resize:vertical;font-size:13px}
+.btn-primary{width:100%;padding:11px;background:var(--text);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-family:sans-serif;font-weight:500;cursor:pointer;transition:opacity .15s}
+.btn-primary:hover{opacity:.85}
+.btn-secondary{padding:9px 18px;background:transparent;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;font-family:sans-serif;cursor:pointer;color:var(--text2);transition:background .15s}
+.btn-secondary:hover{background:var(--surface2)}
+.err{color:var(--red);font-size:12px;font-family:sans-serif;margin-top:8px;display:none;padding:8px 12px;background:var(--red-bg);border:1px solid var(--red-border);border-radius:7px}
+.link-btn{background:none;border:none;color:var(--accent);font-size:13px;font-family:sans-serif;cursor:pointer;text-decoration:underline;padding:0}
+
+/* ─── SETUP WIZARD ─── */
+#setup-screen{align-items:flex-start;justify-content:center;padding:32px 20px;flex-direction:column}
+.setup-wrap{width:100%;max-width:620px;margin:0 auto}
+.wizard-steps{display:flex;gap:0;margin-bottom:28px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface)}
+.wizard-step{flex:1;padding:12px 8px;text-align:center;font-size:11px;font-family:sans-serif;color:var(--text3);border-right:1px solid var(--border);cursor:default;transition:all .2s}
+.wizard-step:last-child{border-right:none}
+.wizard-step.active{background:var(--text);color:#fff;font-weight:600}
+.wizard-step.done{background:var(--green-bg);color:var(--green);font-weight:500}
+.wizard-step-num{font-size:16px;display:block;margin-bottom:3px}
+.setup-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:32px 36px;box-shadow:var(--shadow)}
+.setup-title{font-size:19px;font-weight:700;margin-bottom:4px}
+.setup-sub{font-size:13px;color:var(--text3);font-family:sans-serif;margin-bottom:24px;line-height:1.5}
+.section-label{font-size:11px;font-family:sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.info-box{padding:12px 14px;border-radius:8px;font-size:12px;font-family:sans-serif;line-height:1.6;margin-bottom:16px}
+.info-box.blue{background:var(--blue-bg);border:1px solid var(--blue-border);color:var(--blue)}
+.info-box.green{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+.info-box.yellow{background:var(--yellow-bg);border:1px solid var(--yellow-border);color:var(--yellow)}
+.info-box a{color:inherit;font-weight:600}
+.step-nav{display:flex;gap:10px;margin-top:20px;align-items:center}
+.admin-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.admin-row input{flex:1;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-size:13px;font-family:sans-serif;background:var(--bg);outline:none}
+.admin-row input:focus{border-color:var(--accent)}
+.admin-color{width:28px;height:28px;border:1px solid var(--border2);border-radius:50%;cursor:pointer;padding:0;background:none;flex-shrink:0;font-size:14px;display:flex;align-items:center;justify-content:center}
+.remove-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:4px;line-height:1;flex-shrink:0}
+.remove-btn:hover{color:var(--red)}
+.add-row-btn{background:none;border:1px dashed var(--border2);border-radius:8px;padding:7px 14px;font-size:12px;font-family:sans-serif;color:var(--text3);cursor:pointer;width:100%;margin-top:4px;transition:all .15s}
+.add-row-btn:hover{border-color:var(--accent);color:var(--accent)}
+code{background:var(--surface2);padding:1px 5px;border-radius:4px;font-size:11px;font-family:monospace}
+
+/* ─── TOP BAR ─── */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.topbar-brand{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.live-pill{display:flex;align-items:center;gap:5px;background:var(--green-bg);border:1px solid var(--green-border);border-radius:20px;padding:3px 10px;font-size:11px;font-family:sans-serif;color:var(--green);font-weight:500}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.you-badge{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);font-size:12px;font-family:sans-serif;background:var(--bg)}
+.you-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.topbar-btn{padding:6px 14px;border:1px solid var(--border2);border-radius:var(--radius);font-size:12px;font-family:sans-serif;background:transparent;cursor:pointer;color:var(--text2);transition:background .15s}
+.topbar-btn:hover{background:var(--surface2)}
+
+/* ─── NEW ORDER BANNER ─── */
+#new-banner{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 24px;border-radius:30px;font-size:13px;font-family:sans-serif;font-weight:600;z-index:300;box-shadow:0 4px 16px rgba(45,122,79,.35);cursor:pointer;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ─── MAIN LAYOUT ─── */
+#app{display:none;flex-direction:column;min-height:100vh}
+.app-body{padding:20px 24px;display:grid;grid-template-columns:1fr 380px;gap:20px;flex:1}
+
+/* ─── STATS ─── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;grid-column:1/-1}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.stat-label{font-size:11px;font-family:sans-serif;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.stat-value{font-size:26px;font-weight:700;line-height:1}
+.stat-sub{font-size:11px;font-family:sans-serif;color:var(--text3);margin-top:4px}
+
+/* ─── PANEL ─── */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.panel-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.panel-title{font-size:14px;font-weight:600;font-family:sans-serif}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-row select,.filter-row input{padding:5px 10px;border:1px solid var(--border);border-radius:7px;font-size:12px;font-family:sans-serif;background:var(--bg);color:var(--text);outline:none;transition:border .15s}
+.filter-row input{width:180px}
+.filter-row input:focus,.filter-row select:focus{border-color:var(--accent)}
+
+/* ─── ORDER TABLE ─── */
+.order-table{width:100%;border-collapse:collapse}
+.order-table th{font-size:10px;font-family:sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);padding:8px 16px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg);font-weight:700}
+.order-table td{padding:11px 16px;border-bottom:1px solid var(--border);font-size:13px;font-family:sans-serif;vertical-align:middle}
+.order-table tr:last-child td{border-bottom:none}
+.order-table tbody tr{cursor:pointer;transition:background .1s}
+.order-table tbody tr:hover td{background:var(--accent-bg)}
+.order-table tbody tr.selected td{background:var(--accent-bg)}
+.order-table tbody tr.new-flash td{animation:rowFlash 2s ease}
+@keyframes rowFlash{0%{background:#edf7f2}100%{background:transparent}}
+.cname{font-weight:500;color:var(--text)}
+.csub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ─── BADGES ─── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;font-family:sans-serif;border:1px solid;white-space:nowrap}
+.badge-pending{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-border)}
+.badge-processing{background:var(--yellow-bg);color:var(--yellow);border-color:var(--yellow-border)}
+.badge-onhold{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-border)}
+.badge-completed{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.badge-cancelled{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.badge-refunded{background:#f0eef8;color:#5a3fa0;border-color:#c8bce8}
+.claimed-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;background:var(--accent-bg);color:#7a5a30;border:1px solid var(--accent-border)}
+
+/* ─── PAGINATION ─── */
+.pagination{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-top:1px solid var(--border);font-family:sans-serif}
+.pg-btn{padding:4px 12px;border:1px solid var(--border2);border-radius:6px;background:transparent;cursor:pointer;font-size:12px;font-family:sans-serif;color:var(--text2)}
+.pg-btn:disabled{opacity:.4;cursor:default}
+.pg-btn:not(:disabled):hover{background:var(--surface2)}
+.pg-info{font-size:12px;color:var(--text2)}
+
+/* ─── RIGHT COLUMN ─── */
+.right-col{display:flex;flex-direction:column;gap:16px}
+.detail-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;flex:1}
+.detail-header{padding:14px 18px;border-bottom:1px solid var(--border);background:var(--bg);display:flex;justify-content:space-between;align-items:flex-start}
+.detail-body{padding:18px;max-height:60vh;overflow-y:auto}
+.empty-detail{text-align:center;padding:48px 20px;color:var(--text3);font-family:sans-serif;font-size:13px}
+.empty-detail svg{margin:0 auto 12px;display:block;opacity:.3}
+.sec-div{font-size:10px;font-family:sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin:14px 0 8px;padding-top:10px;border-top:1px solid var(--border);font-weight:700}
+.drow{margin-bottom:8px;font-family:sans-serif}
+.drow .lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;font-weight:600}
+.drow .val{font-size:13px;color:var(--text);font-weight:500}
+.item-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;font-family:sans-serif}
+.item-row:last-child{border-bottom:none}
+.total-line{display:flex;justify-content:space-between;padding:10px 0 0;font-size:14px;font-family:sans-serif;font-weight:700}
+.action-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.act-btn{display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:8px;font-size:12px;font-family:sans-serif;font-weight:500;cursor:pointer;border:1px solid;transition:opacity .15s;white-space:nowrap}
+.act-btn:hover{opacity:.8}
+.btn-claim{background:var(--text);color:#fff;border-color:var(--text)}
+.btn-fulfill{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.btn-process{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-border)}
+.btn-hold{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-border)}
+.btn-cancel{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.btn-refund{background:#f0eef8;color:#5a3fa0;border-color:#c8bce8}
+.tel-link{color:var(--text);text-decoration:none;font-weight:500}
+.tel-link:hover{color:var(--green);text-decoration:underline}
+.note-textarea{width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:8px;font-size:12px;font-family:sans-serif;background:var(--bg);color:var(--text);resize:vertical;min-height:56px;outline:none;margin-top:6px}
+.note-textarea:focus{border-color:var(--accent)}
+.note-save-btn{margin-top:6px;padding:6px 14px;background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:7px;font-size:12px;font-family:sans-serif;color:#7a5a30;cursor:pointer}
+.note-save-btn:hover{opacity:.85}
+.note-entry{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;margin-bottom:6px;font-size:12px;font-family:sans-serif}
+.note-meta{font-size:10px;color:var(--text3);margin-bottom:3px}
+.customer-note-box{margin-top:10px;padding:10px 12px;background:var(--yellow-bg);border:1px solid var(--yellow-border);border-radius:8px;font-size:12px;font-family:sans-serif;color:var(--yellow)}
+
+/* ─── ACTIVITY ─── */
+.notif-list{padding:8px;max-height:260px;overflow-y:auto}
+.notif-item{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:8px;margin-bottom:5px;background:var(--bg);border:1px solid var(--border)}
+.notif-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ni-email{background:var(--blue-bg)} .ni-order{background:var(--green-bg)} .ni-update{background:var(--yellow-bg)}
+.notif-title{font-size:12px;font-weight:600;font-family:sans-serif;color:var(--text)}
+.notif-sub{font-size:11px;color:var(--text3);font-family:sans-serif;margin-top:1px}
+
+/* ─── MODALS ─── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-card{background:var(--surface);border-radius:16px;width:500px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.14)}
+.modal-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-body{padding:24px}
+.modal-title{font-size:15px;font-weight:700;font-family:sans-serif}
+.close-btn{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text3);line-height:1;padding:0 4px}
+.close-btn:hover{color:var(--text)}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--surface)}
+
+/* ─── GMAIL WIZARD inside modal ─── */
+.gmail-step{display:none}
+.gmail-step.active{display:block}
+.step-progress{display:flex;gap:6px;margin-bottom:20px}
+.sp{flex:1;height:4px;border-radius:2px;background:var(--border)}
+.sp.done{background:var(--green)}
+.sp.active{background:var(--accent)}
+.numbered-step{display:flex;gap:12px;margin-bottom:16px;align-items:flex-start}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--text);color:#fff;font-size:12px;font-family:sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-content{flex:1;font-size:13px;font-family:sans-serif;color:var(--text2);line-height:1.6}
+.step-content strong{color:var(--text)}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-family:sans-serif;opacity:0;pointer-events:none;transition:opacity .3s;z-index:999;max-width:300px}
+#toast.show{opacity:1}
+
+/* ─── LOADING / EMPTY ─── */
+.loading-state{text-align:center;padding:60px 20px;color:var(--text3);font-family:sans-serif;font-size:13px}
+.spinner{width:26px;height:26px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .app-body{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .right-col{order:-1}
+  .filter-row input{width:130px}
+  #admin-badges{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen" class="screen active" style="align-items:center;justify-content:center;background:linear-gradient(135deg,#faf9f7 0%,#f0ebe3 100%)">
+  <div class="login-card">
+    <div class="brand-logo">Pastel 🌸</div>
+    <div class="brand-sub">Order management dashboard</div>
+    <div class="field"><label>Your name</label><input id="l-name" type="text" placeholder="Enter your name" autocomplete="username"/></div>
+    <div class="field"><label>Password</label><input id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password"/></div>
+    <button class="btn-primary" onclick="doLogin()">Sign in →</button>
+    <div class="err" id="login-err">Incorrect name or password. Try again.</div>
+    <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--text3);font-family:sans-serif">
+      First time? <button class="link-btn" onclick="startSetup()">Set up your dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SETUP WIZARD ══════════════ -->
+<div id="setup-screen" class="screen" style="align-items:flex-start;justify-content:center;padding:28px 20px;flex-direction:column;overflow-y:auto">
+  <div class="setup-wrap">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <span style="font-size:22px;font-weight:700">Pastel 🌸</span>
+      <span style="font-size:12px;color:var(--text3);font-family:sans-serif">Dashboard setup wizard</span>
+    </div>
+    <div class="wizard-steps">
+      <div class="wizard-step active" id="wz-1"><span class="wizard-step-num">1</span>Store</div>
+      <div class="wizard-step" id="wz-2"><span class="wizard-step-num">2</span>Gmail</div>
+      <div class="wizard-step" id="wz-3"><span class="wizard-step-num">3</span>Admins</div>
+      <div class="wizard-step" id="wz-4"><span class="wizard-step-num">4</span>Done</div>
+    </div>
+
+    <!-- STEP 1: WooCommerce -->
+    <div class="setup-card" id="step-1">
+      <div class="setup-title">Connect your WooCommerce store</div>
+      <div class="setup-sub">Your store keys let the dashboard read and update orders directly. Nothing is stored on any server — only in your browser.</div>
+      <div class="section-label">WooCommerce API</div>
+      <div class="info-box blue">
+        <strong>How to get your keys:</strong><br>
+        Go to <strong>WordPress Admin → WooCommerce → Settings → Advanced → REST API</strong><br>
+        Click <strong>Add Key</strong> → set <strong>Permissions: Read/Write</strong> → click <strong>Generate API Key</strong><br>
+        Copy both keys — they only show once!
+      </div>
+      <div class="field"><label>Store URL</label><input id="s1-url" type="text" placeholder="https://pastelpk.com"/><div class="hint" style="font-size:11px;color:var(--text3);font-family:sans-serif;margin-top:4px">Your WordPress site — no trailing slash</div></div>
+      <div class="field"><label>Consumer Key</label><input id="s1-ck" type="text" placeholder="ck_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"/></div>
+      <div class="field"><label>Consumer Secret</label><input id="s1-cs" type="password" placeholder="cs_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"/></div>
+      <div class="info-box yellow" style="margin-top:4px">
+        <strong>⚠ CORS required:</strong> Add this to your <code>functions.php</code> so the browser can call your API:<br>
+        <code style="display:block;margin-top:6px;white-space:pre-wrap;font-size:11px">add_action('init',function(){
+  header("Access-Control-Allow-Origin: *");
+  header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+  header("Access-Control-Allow-Headers: Authorization, Content-Type");
+});</code>
+        Or install the free <strong>WP CORS</strong> plugin from wordpress.org.
+      </div>
+      <div class="err" id="err-1"></div>
+      <div class="step-nav">
+        <button class="btn-primary" style="width:auto;padding:10px 24px" onclick="step1Next()">Next: Gmail alerts →</button>
+        <button class="btn-secondary" onclick="backToLogin()">← Back to login</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Gmail via EmailJS -->
+    <div class="setup-card" id="step-2" style="display:none">
+      <div class="setup-title">Set up Gmail alerts</div>
+      <div class="setup-sub">Get a free email every time a new order comes in — straight to Gmail. Uses EmailJS (free, 200 emails/month).</div>
+
+      <div class="info-box green" style="margin-bottom:20px">
+        ✓ Free · ✓ No backend needed · ✓ Works with any Gmail account · ✓ 200 emails/month on free plan
+      </div>
+
+      <div class="section-label" style="margin-bottom:14px">Step-by-step EmailJS setup</div>
+      <div class="numbered-step">
+        <div class="step-num">1</div>
+        <div class="step-content"><strong>Create a free account</strong> at <a href="https://emailjs.com" target="_blank" style="color:var(--accent);font-weight:600">emailjs.com</a> (use your Gmail to sign up)</div>
+      </div>
+      <div class="numbered-step">
+        <div class="step-num">2</div>
+        <div class="step-content"><strong>Add Gmail service:</strong> Click <strong>Email Services → Add New Service → Gmail</strong> → connect your Gmail account → click Save. Copy the <strong>Service ID</strong> (looks like <code>service_abc1234</code>)</div>
+      </div>
+      <div class="numbered-step">
+        <div class="step-num">3</div>
+        <div class="step-content"><strong>Create email template:</strong> Click <strong>Email Templates → Create New Template</strong>. Use this as the body:<br>
+          <code style="display:block;margin-top:6px;white-space:pre-wrap;font-size:11px;line-height:1.7">New Pastel order #{{order_id}}
+
+Customer: {{customer_name}}
+Phone: {{customer_phone}}
+Items: {{order_items}}
+Total: {{order_total}}
+Address: {{order_address}}
+Payment: {{payment_method}}</code><br>
+          Save it → copy the <strong>Template ID</strong> (looks like <code>template_xyz789</code>)
+        </div>
+      </div>
+      <div class="numbered-step">
+        <div class="step-num">4</div>
+        <div class="step-content"><strong>Get your Public Key:</strong> Click your account name top-right → <strong>Account → General</strong> → copy the <strong>Public Key</strong></div>
+      </div>
+
+      <div class="section-label" style="margin-top:20px">Paste your EmailJS details</div>
+      <div class="field"><label>EmailJS Service ID</label><input id="s2-svc" type="text" placeholder="service_abc1234"/></div>
+      <div class="field"><label>Admin Alert Template ID</label><input id="s2-tpl" type="text" placeholder="template_xyz789"/></div>
+      <div class="field"><label>Customer Email Template ID</label><input id="s2-custtpl" type="text" placeholder="template_cust456"/><div style="font-size:11px;color:var(--text3);font-family:sans-serif;margin-top:4px">Sent to customers when their order is confirmed or cancelled. Use variables: <code>{{to_name}}</code>, <code>{{order_id}}</code>, <code>{{order_items}}</code>, <code>{{order_total}}</code>, <code>{{event_type}}</code></div></div>
+      <div class="field"><label>EmailJS Public Key</label><input id="s2-key" type="text" placeholder="xxxxxxxxxxxxxxxxxxxx"/></div>
+      <div class="field">
+        <label>Alert email addresses</label>
+        <textarea id="s2-emails" rows="3" placeholder="sara@gmail.com&#10;hiba@gmail.com&#10;zara@gmail.com" style="padding:10px 14px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;font-family:sans-serif;background:var(--bg);width:100%;resize:vertical;outline:none"></textarea>
+        <div style="font-size:11px;color:var(--text3);font-family:sans-serif;margin-top:4px">One email per line. All listed addresses receive every new order alert.</div>
+      </div>
+      <div class="info-box blue" style="margin-top:4px;font-size:11px">
+        <strong>Skip Gmail for now?</strong> Leave these fields empty and click Next — you can add them later in Settings. You'll miss email alerts until then.
+      </div>
+      <div class="err" id="err-2"></div>
+      <div class="step-nav">
+        <button class="btn-primary" style="width:auto;padding:10px 24px" onclick="step2Next()">Next: Admin accounts →</button>
+        <button class="btn-secondary" onclick="backToStep(1)">← Back</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Admins -->
+    <div class="setup-card" id="step-3" style="display:none">
+      <div class="setup-title">Create admin accounts</div>
+      <div class="setup-sub">Add everyone who needs dashboard access. Each person signs in with their name and password.</div>
+      <div class="section-label">Admins</div>
+      <div class="info-box blue">Each admin gets their own login. Settings are stored in <strong>this browser only</strong> — so each team member needs to run setup once on their own device (or you run it for them). It takes 2 minutes.</div>
+      <div style="margin-bottom:8px;font-size:11px;font-family:sans-serif;color:var(--text3);display:flex;gap:0">
+        <span style="flex:1;padding-left:2px">Name</span><span style="flex:1;padding-left:10px">Password</span><span style="width:36px"></span>
+      </div>
+      <div id="admin-list"></div>
+      <button class="add-row-btn" onclick="addAdminRow()">+ Add another admin</button>
+      <div class="err" id="err-3"></div>
+      <div class="step-nav">
+        <button class="btn-primary" style="width:auto;padding:10px 24px" onclick="step3Next()">Save & finish →</button>
+        <button class="btn-secondary" onclick="backToStep(2)">← Back</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Done -->
+    <div class="setup-card" id="step-4" style="display:none;text-align:center">
+      <div style="font-size:48px;margin-bottom:12px">🎉</div>
+      <div class="setup-title" style="text-align:center">You're all set!</div>
+      <div class="setup-sub" style="text-align:center;margin-bottom:24px">Your Pastel dashboard is ready. Sign in to start managing orders.</div>
+      <div class="info-box green" style="text-align:left;margin-bottom:20px">
+        <strong>What's working now:</strong><br>
+        ✓ Live order feed from WooCommerce (auto-refreshes every 30s)<br>
+        ✓ Email alert on every new order<br>
+        ✓ Sound beep when new orders arrive<br>
+        ✓ Claim, fulfill, cancel, refund orders<br>
+        ✓ Internal notes per order<br>
+        ✓ Tap-to-call customer phone numbers<br>
+        ✓ Today's stats (orders, revenue, pending, fulfilled)<br>
+        ✓ Search by name or #order number
+      </div>
+      <button class="btn-primary" onclick="showLogin()">Sign in →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app">
+  <div id="new-banner" onclick="bannerClick()">🛍 New order received — tap to view</div>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-brand">Pastel 🌸</div>
+      <div class="live-pill"><span class="live-dot"></span>Live</div>
+    </div>
+    <div class="topbar-right">
+      <div id="admin-badges"></div>
+      <div class="you-badge"><span class="you-dot"></span><span id="you-label" style="font-family:sans-serif;font-size:12px;color:var(--text2)"></span></div>
+      <button class="topbar-btn" onclick="refreshNow()">↻ Refresh</button>
+      <button class="topbar-btn" onclick="openSettings()">⚙ Settings</button>
+      <button class="topbar-btn" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- Stats row full width -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Today's orders</div><div class="stat-value" id="st-today">—</div><div class="stat-sub" id="st-today-sub"></div></div>
+      <div class="stat-card"><div class="stat-label">Pending / Processing</div><div class="stat-value" id="st-pending" style="color:var(--yellow)">—</div></div>
+      <div class="stat-card"><div class="stat-label">Fulfilled today</div><div class="stat-value" id="st-done" style="color:var(--green)">—</div></div>
+      <div class="stat-card"><div class="stat-label">Revenue today</div><div class="stat-value" id="st-rev" style="font-size:18px;padding-top:4px">—</div></div>
+    </div>
+
+    <!-- Left: order list -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Orders</div>
+          <div class="filter-row">
+            <select id="f-status" onchange="currentPage=1;renderOrders()">
+              <option value="">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="processing">Processing</option>
+              <option value="on-hold">On Hold</option>
+              <option value="completed">Fulfilled</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="refunded">Refunded</option>
+            </select>
+            <input id="f-search" type="text" placeholder="Search name or #id…" oninput="currentPage=1;renderOrders()"/>
+          </div>
+        </div>
+        <div id="order-wrap">
+          <div class="loading-state"><div class="spinner"></div>Loading orders…</div>
+        </div>
+        <div id="pg-bar" style="display:none">
+          <div class="pagination">
+            <button class="pg-btn" id="pg-prev" onclick="changePage(-1)">← Prev</button>
+            <span class="pg-info" id="pg-info"></span>
+            <button class="pg-btn" id="pg-next" onclick="changePage(1)">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: detail + activity -->
+    <div class="right-col">
+      <div class="detail-panel" id="detail-panel">
+        <div class="panel-header"><div class="panel-title">Order details</div></div>
+        <div class="detail-body">
+          <div class="empty-detail">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+            Select an order to view details
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Activity log</div></div>
+        <div class="notif-list" id="activity-log">
+          <div style="text-align:center;padding:20px;font-size:12px;color:var(--text3);font-family:sans-serif">No activity yet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SETTINGS MODAL ══════════════ -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">Settings</div>
+      <button class="close-btn" onclick="closeModal('settings-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-label">WooCommerce store</div>
+      <div class="field"><label>Store URL</label><input id="e-url" type="text"/></div>
+      <div class="field"><label>Consumer Key</label><input id="e-ck" type="text"/></div>
+      <div class="field"><label>Consumer Secret</label><input id="e-cs" type="password"/></div>
+      <div class="section-label" style="margin-top:20px">Gmail alerts (EmailJS)</div>
+      <div class="field"><label>Service ID</label><input id="e-svc" type="text"/></div>
+      <div class="field"><label>Admin Alert Template ID</label><input id="e-tpl" type="text"/></div>
+      <div class="field"><label>Customer Email Template ID</label><input id="e-custtpl" type="text" placeholder="template_customer123"/><div style="font-size:11px;color:var(--text3);font-family:sans-serif;margin-top:3px">Sent to customers on confirmation & cancellation</div></div>
+      <div class="field"><label>Public Key</label><input id="e-key" type="text"/></div>
+      <div class="field"><label>Alert emails (one per line)</label><textarea id="e-emails" rows="3" style="padding:10px 14px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;font-family:sans-serif;background:var(--bg);width:100%;resize:vertical;outline:none"></textarea></div>
+      <div class="section-label" style="margin-top:20px">Danger zone</div>
+      <button onclick="resetAll()" style="padding:8px 16px;background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);border-radius:8px;font-size:12px;font-family:sans-serif;cursor:pointer">Reset everything & re-run setup</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('settings-modal')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:9px 22px" onclick="saveSettings()">Save settings</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script>
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let CFG = {};
+let ME = null;
+let allOrders = [];
+let claimedBy = {};
+let orderNotes = {};
+let activity = [];
+let selectedId = null;
+let currentPage = 1;
+const PER_PAGE = 15;
+let knownIds = new Set();
+let pollTimer = null;
+let bannerOrderId = null;
+let bannerHideTimer = null;
+/* setup wizard temp */
+let wiz = {};
+
+/* ═══════════════════════════════════════
+   BOOT
+═══════════════════════════════════════ */
+window.onload = () => {
+  CFG = load('pastel_cfg') || {};
+  const sess = sessionStorage.getItem('pastel_me');
+  if (sess && CFG.admins?.find(a => a.name === sess)) {
+    ME = sess;
+    launchApp();
+  } else {
+    show('login-screen');
+  }
+};
+
+function load(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } }
+function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+
+/* ═══════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════ */
+function show(id){
+  ['login-screen','setup-screen','app'].forEach(s=>{
+    const el = document.getElementById(s);
+    if(el) el.style.display = s===id ? (s==='app'?'flex':'flex') : 'none';
+  });
+  if(id==='login-screen'){
+    document.getElementById('login-screen').classList.add('active');
+  }
+}
+
+function showLogin(){
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('app').style.display='none';
+}
+
+function backToLogin(){ showLogin(); }
+
+function startSetup(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('setup-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  goWizStep(1);
+  // pre-fill from existing config
+  if(CFG.storeUrl){
+    document.getElementById('s1-url').value = CFG.storeUrl||'';
+    document.getElementById('s1-ck').value  = CFG.ck||'';
+    document.getElementById('s1-cs').value  = CFG.cs||'';
+    document.getElementById('s2-svc').value  = CFG.ejsSvc||'';
+    document.getElementById('s2-tpl').value  = CFG.ejsTpl||'';
+    document.getElementById('s2-custtpl').value = CFG.ejsCustTpl||'';
+    document.getElementById('s2-key').value  = CFG.ejsKey||'';
+    document.getElementById('s2-emails').value = (CFG.alertEmails||[]).join('\n');
+    // admins filled separately in step 3
+  }
+}
+
+/* ═══════════════════════════════════════
+   WIZARD NAV
+═══════════════════════════════════════ */
+function goWizStep(n){
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('step-'+i).style.display = i===n?'block':'none';
+    const wz = document.getElementById('wz-'+i);
+    wz.className = 'wizard-step' + (i===n?' active':i<n?' done':'');
+  });
+}
+
+function step1Next(){
+  const url = document.getElementById('s1-url').value.trim().replace(/\/$/,'');
+  const ck  = document.getElementById('s1-ck').value.trim();
+  const cs  = document.getElementById('s1-cs').value.trim();
+  const err = document.getElementById('err-1');
+  if(!url||!ck||!cs){ showErr('err-1','Please fill in Store URL, Consumer Key, and Consumer Secret.'); return; }
+  if(!url.startsWith('http')){ showErr('err-1','Store URL must start with https://'); return; }
+  err.style.display='none';
+  wiz.url=url; wiz.ck=ck; wiz.cs=cs;
+  // Save partial config immediately so it survives a page reload
+  CFG = Object.assign(CFG, {storeUrl:url, ck, cs});
+  save('pastel_cfg', CFG);
+  goWizStep(2);
+  window.scrollTo(0,0);
+}
+
+function step2Next(){
+  document.getElementById('err-2').style.display='none';
+  wiz.ejsSvc   = document.getElementById('s2-svc').value.trim();
+  wiz.ejsTpl   = document.getElementById('s2-tpl').value.trim();
+  wiz.ejsCustTpl = document.getElementById('s2-custtpl').value.trim();
+  wiz.ejsKey   = document.getElementById('s2-key').value.trim();
+  wiz.alertEmails = document.getElementById('s2-emails').value.split('\n').map(e=>e.trim()).filter(Boolean);
+  // Save partial config immediately
+  CFG = Object.assign(CFG, {ejsSvc:wiz.ejsSvc, ejsTpl:wiz.ejsTpl, ejsCustTpl:wiz.ejsCustTpl, ejsKey:wiz.ejsKey, alertEmails:wiz.alertEmails});
+  save('pastel_cfg', CFG);
+  goWizStep(3);
+  initAdminList();
+  window.scrollTo(0,0);
+}
+
+function backToStep(n){ goWizStep(n); window.scrollTo(0,0); }
+
+function initAdminList(){
+  const list = document.getElementById('admin-list');
+  // pre-fill from existing config if editing
+  const existing = CFG.admins||[];
+  if(existing.length>0){
+    list.innerHTML='';
+    existing.forEach(a=>addAdminRow(a.name, a.pass));
+  } else {
+    list.innerHTML='';
+    addAdminRow(); addAdminRow(); addAdminRow();
+  }
+}
+
+function addAdminRow(name='',pass=''){
+  const row = document.createElement('div');
+  row.className='admin-row';
+  row.innerHTML=`<input type="text" placeholder="Name" value="${name}" style="flex:1;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-size:13px;font-family:sans-serif;background:var(--bg);outline:none" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border2)'" class="ai-name"/>
+<input type="text" placeholder="Password" value="${pass}" style="flex:1;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-size:13px;font-family:sans-serif;background:var(--bg);outline:none" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border2)'" class="ai-pass"/>
+<button class="remove-btn" onclick="this.parentElement.remove()">×</button>`;
+  document.getElementById('admin-list').appendChild(row);
+}
+
+function step3Next(){
+  const admins=[];
+  document.querySelectorAll('.admin-row').forEach(r=>{
+    const n=r.querySelector('.ai-name').value.trim();
+    const p=r.querySelector('.ai-pass').value.trim();
+    if(n&&p) admins.push({name:n,pass:p});
+  });
+  if(admins.length===0){ showErr('err-3','Add at least one admin with name and password.'); return; }
+  CFG = {
+    storeUrl: wiz.url || CFG.storeUrl,
+    ck: wiz.ck || CFG.ck,
+    cs: wiz.cs || CFG.cs,
+    ejsSvc: wiz.ejsSvc !== undefined ? wiz.ejsSvc : (CFG.ejsSvc||''),
+    ejsTpl: wiz.ejsTpl !== undefined ? wiz.ejsTpl : (CFG.ejsTpl||''),
+    ejsCustTpl: wiz.ejsCustTpl !== undefined ? wiz.ejsCustTpl : (CFG.ejsCustTpl||''),
+    ejsKey: wiz.ejsKey !== undefined ? wiz.ejsKey : (CFG.ejsKey||''),
+    alertEmails: wiz.alertEmails !== undefined ? wiz.alertEmails : (CFG.alertEmails||[]),
+    admins
+  };
+  save('pastel_cfg', CFG);
+  goWizStep(4);
+  window.scrollTo(0,0);
+}
+
+function showErr(id,msg){
+  const el=document.getElementById(id);
+  el.textContent=msg; el.style.display='block';
+}
+
+/* ═══════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════ */
+function doLogin(){
+  const name = document.getElementById('l-name').value.trim();
+  const pass = document.getElementById('l-pass').value;
+  const err  = document.getElementById('login-err');
+  if(!CFG.admins||CFG.admins.length===0){
+    err.textContent='No admins set up yet. Click "Set up your dashboard" below.';
+    err.style.display='block'; return;
+  }
+  const match = CFG.admins.find(a=>a.name.toLowerCase()===name.toLowerCase()&&a.pass===pass);
+  if(!match){ err.style.display='block'; return; }
+  err.style.display='none';
+  ME = match.name;
+  sessionStorage.setItem('pastel_me', ME);
+  launchApp();
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('login-screen').style.display!=='none') doLogin();
+  }
+});
+function doLogout(){
+  sessionStorage.removeItem('pastel_me');
+  ME=null; allOrders=[]; knownIds.clear(); selectedId=null;
+  if(pollTimer) clearInterval(pollTimer);
+  showLogin();
+}
+
+/* ═══════════════════════════════════════
+   APP LAUNCH
+═══════════════════════════════════════ */
+function launchApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('you-label').textContent = ME+' (you)';
+  renderAdminBadges();
+  claimedBy  = load('pastel_claimed')||{};
+  orderNotes = load('pastel_notes')||{};
+  if(CFG.ejsKey) emailjs.init(CFG.ejsKey);
+  fetchOrders();
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(fetchOrders, 30000);
+}
+
+function renderAdminBadges(){
+  const el = document.getElementById('admin-badges');
+  el.innerHTML = (CFG.admins||[]).filter(a=>a.name!==ME).slice(0,3).map(a=>
+    `<div style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--border);border-radius:20px;font-size:11px;font-family:sans-serif;color:var(--text3);margin-right:4px">
+      <span style="width:6px;height:6px;border-radius:50%;background:var(--border2);display:inline-block"></span>${a.name}
+    </div>`
+  ).join('');
+}
+
+/* ═══════════════════════════════════════
+   WOOCOMMERCE API
+═══════════════════════════════════════ */
+function auth(){ return 'Basic '+btoa(`${CFG.ck}:${CFG.cs}`); }
+
+async function fetchOrders(){
+  if(!CFG.storeUrl||!CFG.ck||!CFG.cs) return;
+  const today=new Date(); today.setHours(0,0,0,0);
+  const url=`${CFG.storeUrl}/wp-json/wc/v3/orders?per_page=100&after=${today.toISOString()}&orderby=date&order=desc`;
+  try{
+    const res = await fetch(url,{headers:{Authorization:auth()}});
+    if(!res.ok){ showFetchErr(res.status); return; }
+    const orders = await res.json();
+    // detect new orders
+    const newOnes = orders.filter(o=>!knownIds.has(String(o.id)));
+    newOnes.forEach(o=>{
+      if(knownIds.size>0){
+        addActivity('order',`New order #${o.id}`,`${o.billing.first_name} ${o.billing.last_name} — ${fmtMoney(o.total)}`);
+        sendEmail(o);
+        playBeep();
+        showBanner(o.id);
+      }
+      knownIds.add(String(o.id));
+    });
+    if(knownIds.size===0) orders.forEach(o=>knownIds.add(String(o.id)));
+    allOrders=orders;
+    renderStats();
+    renderOrders();
+    if(selectedId) renderDetail(selectedId);
+  }catch(e){
+    showFetchErr('network');
+  }
+}
+
+function showFetchErr(code){
+  document.getElementById('order-wrap').innerHTML=`<div class="loading-state" style="color:var(--red)">
+    Cannot connect to WooCommerce (${code})<br>
+    <span style="font-size:11px;color:var(--text3)">Check store URL and API keys in ⚙ Settings. Also add CORS headers to WordPress.</span>
+  </div>`;
+}
+
+async function apiPut(orderId,data){
+  const res=await fetch(`${CFG.storeUrl}/wp-json/wc/v3/orders/${orderId}`,{
+    method:'PUT',
+    headers:{Authorization:auth(),'Content-Type':'application/json'},
+    body:JSON.stringify(data)
+  });
+  if(!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+async function apiRefund(orderId,amount){
+  const res=await fetch(`${CFG.storeUrl}/wp-json/wc/v3/orders/${orderId}/refunds`,{
+    method:'POST',
+    headers:{Authorization:auth(),'Content-Type':'application/json'},
+    body:JSON.stringify({amount:String(amount),reason:'Refund via Pastel dashboard'})
+  });
+  if(!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+/* ═══════════════════════════════════════
+   STATS
+═══════════════════════════════════════ */
+function renderStats(){
+  const todayStr=new Date().toDateString();
+  const td=allOrders.filter(o=>new Date(o.date_created).toDateString()===todayStr);
+  const pend=td.filter(o=>['pending','processing','on-hold'].includes(o.status)).length;
+  const done=td.filter(o=>o.status==='completed').length;
+  const rev=td.filter(o=>!['cancelled','refunded'].includes(o.status)).reduce((s,o)=>s+parseFloat(o.total||0),0);
+  document.getElementById('st-today').textContent=td.length;
+  document.getElementById('st-today-sub').textContent=`${allOrders.length} total loaded`;
+  document.getElementById('st-pending').textContent=pend;
+  document.getElementById('st-done').textContent=done;
+  document.getElementById('st-rev').textContent=fmtMoney(rev);
+}
+
+/* ═══════════════════════════════════════
+   ORDER LIST
+═══════════════════════════════════════ */
+function renderOrders(){
+  const st=document.getElementById('f-status').value;
+  const raw=document.getElementById('f-search').value.trim();
+  const q=raw.replace(/^#/,'').toLowerCase();
+  const filtered=allOrders.filter(o=>{
+    if(st&&o.status!==st) return false;
+    if(q){
+      const n=`${o.billing.first_name} ${o.billing.last_name}`.toLowerCase();
+      if(!n.includes(q)&&!String(o.id).includes(q)&&!(o.billing.phone||'').includes(q)) return false;
+    }
+    return true;
+  });
+  const total=Math.max(1,Math.ceil(filtered.length/PER_PAGE));
+  if(currentPage>total) currentPage=total;
+  const pg=filtered.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE);
+  const wrap=document.getElementById('order-wrap');
+  const pgBar=document.getElementById('pg-bar');
+  if(allOrders.length===0&&knownIds.size===0){
+    wrap.innerHTML='<div class="loading-state"><div class="spinner"></div>Loading orders…</div>';
+    pgBar.style.display='none'; return;
+  }
+  if(filtered.length===0){
+    wrap.innerHTML='<div class="loading-state">No orders match this filter</div>';
+    pgBar.style.display='none'; return;
+  }
+  wrap.innerHTML=`<table class="order-table"><thead><tr>
+    <th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Claimed</th>
+  </tr></thead><tbody>${pg.map(o=>orderRow(o)).join('')}</tbody></table>`;
+  pgBar.style.display=filtered.length>PER_PAGE?'block':'none';
+  document.getElementById('pg-info').textContent=`Page ${currentPage} of ${total}`;
+  document.getElementById('pg-prev').disabled=currentPage===1;
+  document.getElementById('pg-next').disabled=currentPage===total;
+}
+function changePage(d){ currentPage+=d; renderOrders(); }
+function refreshNow(){ toast('Refreshing…'); fetchOrders(); }
+
+function orderRow(o){
+  const n=`${o.billing.first_name} ${o.billing.last_name}`;
+  const t=new Date(o.date_created).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const claimed=claimedBy[o.id];
+  const sel=selectedId===o.id?'selected':'';
+  return `<tr class="${sel}" onclick="selectOrder(${o.id})">
+    <td><strong style="font-family:sans-serif">#${o.id}</strong><div class="csub">${t}</div></td>
+    <td><div class="cname">${n}</div><div class="csub">${o.billing.city||''}</div></td>
+    <td><strong style="font-family:sans-serif">${fmtMoney(o.total)}</strong></td>
+    <td>${badge(o.status)}</td>
+    <td>${claimed?`<span class="claimed-tag">👤 ${claimed}</span>`:'<span style="font-size:11px;color:var(--text3)">—</span>'}</td>
+  </tr>`;
+}
+
+function badge(s){
+  const m={pending:['badge-pending','Pending'],processing:['badge-processing','Processing'],'on-hold':['badge-onhold','On Hold'],completed:['badge-completed','Fulfilled'],cancelled:['badge-cancelled','Cancelled'],refunded:['badge-refunded','Refunded']};
+  const[c,l]=m[s]||['badge-pending',s];
+  return `<span class="badge ${c}">${l}</span>`;
+}
+
+/* ═══════════════════════════════════════
+   ORDER DETAIL
+═══════════════════════════════════════ */
+function selectOrder(id){
+  selectedId=id;
+  renderOrders();
+  renderDetail(id);
+}
+
+function renderDetail(id){
+  const o=allOrders.find(x=>x.id===id);
+  if(!o) return;
+  const claimed=claimedBy[id];
+  const mine=claimed===ME;
+  const open=!['completed','cancelled','refunded'].includes(o.status);
+  const canClaim=!claimed&&open;
+  const canProc=mine&&['pending','on-hold'].includes(o.status);
+  const canFulfill=mine&&['processing','pending','on-hold'].includes(o.status);
+  const canHold=mine&&['processing','pending'].includes(o.status);
+  const canCancel=mine&&open;
+  const canRefund=mine&&!['cancelled','refunded'].includes(o.status);
+  const phone=o.billing.phone||'';
+  const phoneHtml=phone?`<a href="tel:${phone}" class="tel-link">📞 ${phone}</a>`:'—';
+  const items=(o.line_items||[]).map(i=>`<div class="item-row"><span>${i.name} <span style="color:var(--text3)">×${i.quantity}</span></span><span style="font-weight:600">${fmtMoney(i.total)}</span></div>`).join('');
+  const notes=(orderNotes[id]||[]).map(n=>`<div class="note-entry"><div class="note-meta">👤 ${n.admin} · ${ago(n.time)}</div><div>${n.text}</div></div>`).join('')||'<div style="font-size:12px;color:var(--text3);font-family:sans-serif">No notes yet</div>';
+  const addr=[o.shipping.address_1,o.shipping.city,o.shipping.state].filter(Boolean).join(', ')||[o.billing.address_1,o.billing.city].filter(Boolean).join(', ')||'—';
+  document.getElementById('detail-panel').innerHTML=`
+    <div class="detail-header">
+      <div>
+        <div style="font-family:sans-serif;font-size:14px;font-weight:700">#${o.id}</div>
+        <div style="font-family:sans-serif;font-size:11px;color:var(--text3);margin-top:2px">${new Date(o.date_created).toLocaleString()}</div>
+      </div>
+      ${badge(o.status)}
+    </div>
+    <div class="detail-body">
+      <div class="sec-div">Customer</div>
+      <div class="drow"><div class="lbl">Name</div><div class="val">${o.billing.first_name} ${o.billing.last_name}</div></div>
+      <div class="drow"><div class="lbl">Phone</div><div class="val">${phoneHtml}</div></div>
+      <div class="drow"><div class="lbl">Email</div><div class="val" style="font-size:12px">${o.billing.email||'—'}</div></div>
+      <div class="drow"><div class="lbl">Address</div><div class="val" style="font-size:12px">${addr}</div></div>
+      <div class="sec-div">Items</div>
+      ${items}
+      <div class="total-line"><span>Total</span><span>${fmtMoney(o.total)}</span></div>
+      <div class="drow" style="margin-top:8px"><div class="lbl">Payment</div><div class="val" style="font-size:12px">${o.payment_method_title||'N/A'}</div></div>
+      ${o.customer_note?`<div class="customer-note-box"><strong>Customer note:</strong> ${o.customer_note}</div>`:''}
+      <div class="sec-div">Claimed by</div>
+      <div style="font-family:sans-serif;font-size:13px;margin-bottom:8px">${claimed?`<span class="claimed-tag">👤 ${claimed}</span>`:'<span style="color:var(--text3)">Nobody yet</span>'}</div>
+      <div class="action-row">
+        ${canClaim?`<button class="act-btn btn-claim" onclick="claimIt(${id})">Claim order</button>`:''}
+        ${canProc?`<button class="act-btn btn-process" onclick="moveStatus(${id},'processing','Processing')">Mark processing</button>`:''}
+        ${canFulfill?`<button class="act-btn btn-fulfill" onclick="moveStatus(${id},'completed','Fulfilled')">Mark fulfilled ✓</button>`:''}
+        ${canHold?`<button class="act-btn btn-hold" onclick="moveStatus(${id},'on-hold','On Hold')">Put on hold</button>`:''}
+        ${canCancel?`<button class="act-btn btn-cancel" onclick="confirmCancel(${id})">Cancel</button>`:''}
+        ${canRefund?`<button class="act-btn btn-refund" onclick="confirmRefund(${id},'${o.total}')">Refund</button>`:''}
+        ${o.status==='completed'?`<span style="font-size:12px;color:var(--green);font-family:sans-serif">✓ Fulfilled</span>`:''}
+      </div>
+      <div class="sec-div">Internal notes</div>
+      <div id="notes-${id}">${notes}</div>
+      <textarea id="noteinput-${id}" class="note-textarea" placeholder="Add a note — e.g. Called customer, confirmed address…"></textarea>
+      <button class="note-save-btn" onclick="addNote(${id})">Add note</button>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════
+   ORDER ACTIONS
+═══════════════════════════════════════ */
+function claimIt(id){
+  claimedBy[id]=ME;
+  save('pastel_claimed',claimedBy);
+  addActivity('update',`#${id} claimed`,`Claimed by ${ME}`);
+  toast(`You claimed order #${id}`);
+  renderOrders(); renderDetail(id);
+}
+
+async function moveStatus(id,status,label){
+  toast(`Updating to ${label}…`);
+  try{
+    const updated = await apiPut(id,{status});
+    addActivity('update',`#${id} → ${label}`,`By ${ME}`);
+    toast(`Order #${id} marked ${label} ✓`);
+    // Send customer confirmation email when order is confirmed/processing
+    if(status==='processing'||status==='completed'){
+      const o = allOrders.find(x=>x.id===id);
+      if(o) sendCustomerEmail({...o, status}, 'confirmed');
+    }
+    await fetchOrders();
+  }catch(e){ toast('Failed — check connection'); }
+}
+
+async function confirmCancel(id){
+  if(!confirm(`Cancel order #${id}? This will update WooCommerce.`)) return;
+  toast('Cancelling…');
+  try{
+    const updated = await apiPut(id,{status:'cancelled'});
+    addActivity('update',`#${id} → Cancelled`,`By ${ME}`);
+    toast(`Order #${id} cancelled ✓`);
+    // Send customer cancellation email
+    const o = allOrders.find(x=>x.id===id);
+    if(o) sendCustomerEmail({...o, status:'cancelled'}, 'cancelled');
+    await fetchOrders();
+  }catch(e){ toast('Failed — check connection'); }
+}
+
+async function confirmRefund(id,total){
+  const amt=parseFloat(total);
+  if(!confirm(`Issue full refund of ${fmtMoney(amt)} for order #${id}?`)) return;
+  toast('Processing refund…');
+  try{
+    await apiRefund(id,amt);
+    addActivity('update',`#${id} refunded`,`${fmtMoney(amt)} by ${ME}`);
+    toast(`Refund issued ✓`);
+    await fetchOrders();
+  }catch(e){ toast('Refund failed — check connection'); }
+}
+
+function addNote(id){
+  const inp=document.getElementById(`noteinput-${id}`);
+  if(!inp) return;
+  const txt=inp.value.trim();
+  if(!txt){ toast('Note is empty'); return; }
+  if(!orderNotes[id]) orderNotes[id]=[];
+  orderNotes[id].unshift({admin:ME,text:txt,time:new Date().toISOString()});
+  save('pastel_notes',orderNotes);
+  inp.value='';
+  addActivity('update',`Note on #${id}`,`${ME}: "${txt.slice(0,40)}"`);
+  toast('Note saved');
+  renderDetail(id);
+}
+
+/* ═══════════════════════════════════════
+   EMAIL ALERTS
+═══════════════════════════════════════ */
+async function sendEmail(o){
+  if(!CFG.ejsSvc||!CFG.ejsTpl||!CFG.ejsKey||!CFG.alertEmails?.length) return;
+  const name=`${o.billing.first_name} ${o.billing.last_name}`;
+  const items=(o.line_items||[]).map(i=>`${i.name} ×${i.quantity}`).join(', ');
+  const addr=[o.shipping.address_1,o.shipping.city].filter(Boolean).join(', ');
+  for(const email of CFG.alertEmails){
+    try{
+      await emailjs.send(CFG.ejsSvc,CFG.ejsTpl,{
+        to_email:email,
+        order_id:o.id,
+        customer_name:name,
+        customer_phone:o.billing.phone||'—',
+        order_items:items,
+        order_total:fmtMoney(o.total),
+        order_address:addr||'—',
+        payment_method:o.payment_method_title||'N/A',
+        dashboard_link:window.location.href
+      });
+      addActivity('email',`Alert email sent`,`Order #${o.id} → ${email}`);
+    }catch(e){ console.warn('EmailJS admin alert error:',e); }
+  }
+}
+
+async function sendCustomerEmail(o, eventType){
+  // eventType: 'confirmed' | 'cancelled'
+  if(!CFG.ejsSvc||!CFG.ejsKey) return;
+  const customerTpl = CFG.ejsCustTpl;
+  if(!customerTpl){ console.warn('No customer email template configured'); return; }
+  const customerEmail = o.billing.email;
+  if(!customerEmail) return;
+  const name=`${o.billing.first_name} ${o.billing.last_name}`;
+  const items=(o.line_items||[]).map(i=>`${i.name} ×${i.quantity}`).join(', ');
+  const addr=[o.shipping.address_1,o.shipping.city].filter(Boolean).join(', ');
+  const subjectMap = {
+    confirmed: `Your Pastel order #${o.id} is confirmed! 🌸`,
+    cancelled:  `Your Pastel order #${o.id} has been cancelled`
+  };
+  try{
+    await emailjs.send(CFG.ejsSvc, customerTpl, {
+      to_email: customerEmail,
+      to_name: name,
+      event_type: eventType,
+      subject: subjectMap[eventType] || `Update on your Pastel order #${o.id}`,
+      order_id: o.id,
+      customer_name: name,
+      order_items: items,
+      order_total: fmtMoney(o.total),
+      order_address: addr||'—',
+      payment_method: o.payment_method_title||'N/A'
+    });
+    addActivity('email',`Customer email sent`,`Order #${o.id} → ${customerEmail} (${eventType})`);
+  }catch(e){ console.warn('EmailJS customer email error:',e); }
+}
+
+/* ═══════════════════════════════════════
+   BEEP
+═══════════════════════════════════════ */
+function playBeep(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [0,0.15].forEach(t=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type='sine'; o.frequency.value=880;
+      g.gain.setValueAtTime(.3,ctx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.4);
+      o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+.4);
+    });
+  }catch(e){}
+}
+
+/* ═══════════════════════════════════════
+   BANNER
+═══════════════════════════════════════ */
+function showBanner(id){
+  bannerOrderId=id;
+  const b=document.getElementById('new-banner');
+  b.textContent=`🛍 New order #${id} — tap to view`;
+  b.style.display='block';
+  if(bannerHideTimer) clearTimeout(bannerHideTimer);
+  bannerHideTimer=setTimeout(()=>b.style.display='none',8000);
+}
+function bannerClick(){
+  document.getElementById('new-banner').style.display='none';
+  if(bannerOrderId){ currentPage=1; selectOrder(bannerOrderId); }
+}
+
+/* ═══════════════════════════════════════
+   ACTIVITY
+═══════════════════════════════════════ */
+function addActivity(type,title,sub){
+  activity.unshift({type,title,sub,time:new Date()});
+  if(activity.length>40) activity.pop();
+  renderActivity();
+}
+function renderActivity(){
+  const el=document.getElementById('activity-log');
+  if(!el) return;
+  if(!activity.length){ el.innerHTML='<div style="text-align:center;padding:20px;font-size:12px;color:var(--text3);font-family:sans-serif">No activity yet</div>'; return; }
+  const icons={email:'✉',order:'🛍',update:'↻'};
+  const cls={email:'ni-email',order:'ni-order',update:'ni-update'};
+  el.innerHTML=activity.slice(0,12).map(a=>`<div class="notif-item">
+    <div class="notif-icon ${cls[a.type]}">${icons[a.type]}</div>
+    <div><div class="notif-title">${a.title}</div><div class="notif-sub">${a.sub} · ${ago(a.time)}</div></div>
+  </div>`).join('');
+}
+
+/* ═══════════════════════════════════════
+   SETTINGS MODAL
+═══════════════════════════════════════ */
+function openSettings(){
+  document.getElementById('e-url').value=CFG.storeUrl||'';
+  document.getElementById('e-ck').value=CFG.ck||'';
+  document.getElementById('e-cs').value=CFG.cs||'';
+  document.getElementById('e-svc').value=CFG.ejsSvc||'';
+  document.getElementById('e-tpl').value=CFG.ejsTpl||'';
+  document.getElementById('e-custtpl').value=CFG.ejsCustTpl||'';
+  document.getElementById('e-key').value=CFG.ejsKey||'';
+  document.getElementById('e-emails').value=(CFG.alertEmails||[]).join('\n');
+  openModal('settings-modal');
+}
+function saveSettings(){
+  CFG.storeUrl=document.getElementById('e-url').value.trim().replace(/\/$/,'');
+  CFG.ck=document.getElementById('e-ck').value.trim();
+  CFG.cs=document.getElementById('e-cs').value.trim();
+  CFG.ejsSvc=document.getElementById('e-svc').value.trim();
+  CFG.ejsTpl=document.getElementById('e-tpl').value.trim();
+  CFG.ejsCustTpl=document.getElementById('e-custtpl').value.trim();
+  CFG.ejsKey=document.getElementById('e-key').value.trim();
+  CFG.alertEmails=document.getElementById('e-emails').value.split('\n').map(e=>e.trim()).filter(Boolean);
+  save('pastel_cfg',CFG);
+  if(CFG.ejsKey) emailjs.init(CFG.ejsKey);
+  closeModal('settings-modal');
+  toast('Settings saved ✓');
+  fetchOrders();
+}
+function resetAll(){
+  if(!confirm('Clear everything and re-run setup? All settings and notes will be erased.')) return;
+  ['pastel_cfg','pastel_claimed','pastel_notes'].forEach(k=>localStorage.removeItem(k));
+  sessionStorage.clear();
+  location.reload();
+}
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.getElementById('settings-modal').addEventListener('click',function(e){ if(e.target===this) closeModal('settings-modal'); });
+
+/* ═══════════════════════════════════════
+   UTILS
+═══════════════════════════════════════ */
+function fmtMoney(v){
+  const n=parseFloat(v||0);
+  return 'Rs. '+Math.round(n).toLocaleString();
+}
+function ago(d){
+  const s=Math.floor((new Date()-new Date(d))/1000);
+  if(s<60) return 'just now';
+  if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
